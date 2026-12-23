@@ -15,7 +15,8 @@ from collections import defaultdict, Counter
 # 配置
 # ============================================================
 TODAY = datetime(2026, 12, 23)          # 数据基准日
-DATA_FILE = 'D:/业绩 欠款看板 Q3.xlsx'
+DATA_FILE = 'D:/业绩-认款-欠款 12.23.xlsx'
+REFERENCE_FILE = 'D:/业绩 欠款看板 Q3.xlsx'  # 保留目标与HR在职人数的基准工作簿
 ESTIMATED_TOTAL = 4040.0             # 用户指定的Q3预估业绩（万元）
 
 Q3_START = datetime(2026, 10, 1)
@@ -165,7 +166,7 @@ def normalize_sub_dept(dept2, sub_dept, raw_dept2='', seller_name=''):
 # 0. 预扫描
 # ============================================================
 print('Scanning internet sales sellers...')
-scan_internet_sellers(DATA_FILE, sheet_idx=1)
+scan_internet_sellers(DATA_FILE, sheet_idx=0)
 scan_internet_sellers(DATA_FILE, sheet_idx=SHEET_DEBT)
 print(f'  Internet sellers: {len(INTERNET_SELLERS)}')
 
@@ -174,7 +175,7 @@ print(f'  Internet sellers: {len(INTERNET_SELLERS)}')
 # ============================================================
 print('Loading 26Q3 performance data...')
 perf_records = []
-for r in load_rows(DATA_FILE, sheet_idx=1):
+for r in load_rows(DATA_FILE, sheet_idx=0):
     dept1 = str(r.get('一级部门') or '').strip().replace('\t', '')
     if dept1 not in DEPT_MAP:
         continue
@@ -225,7 +226,7 @@ else:
 # ============================================================
 print('Loading 25Q3 performance data...')
 perf_records_25 = []
-for r in load_rows(DATA_FILE, sheet_idx=0):
+for r in load_rows(REFERENCE_FILE, sheet_idx=0):
     dept1 = str(r.get('一级部门') or '').strip().replace('\t', '')
     if dept1 not in DEPT_MAP:
         continue
@@ -294,7 +295,7 @@ order_amount_map = defaultdict(float)  # 业绩单号 -> 业绩总金额(万)
 debt_amount_map = defaultdict(float)   # 业绩单号 -> 欠款金额(万)
 
 # 从业绩表读取 业绩总金额（Sheet0=25Q3, Sheet1=26Q3，全量读取不加过滤）
-for _si in [0, 1]:
+for _si in [0]:
     for r in load_rows(DATA_FILE, sheet_idx=_si):
         on = str(r.get('业绩单号') or '').strip().replace('\t', '')
         if not on:
@@ -420,7 +421,7 @@ perf_records_actual = [{**r, 'perf_orig': r['perf'] / scale_factor if scale_fact
 print('Loading Q3 targets...')
 # 从 Sheet4 读取 Q3 目标
 target_map = {}  # sub_dept -> target (wan)
-wb_tmp = openpyxl.load_workbook(DATA_FILE, data_only=True, read_only=True)
+wb_tmp = openpyxl.load_workbook(REFERENCE_FILE, data_only=True, read_only=True)
 ws4 = wb_tmp[wb_tmp.sheetnames[4]]
 for row in ws4.iter_rows(min_row=3, max_row=13, values_only=True):
     if not row[0]:
@@ -531,7 +532,7 @@ total_completion = round(actual_total / target_total * 100, 1) if target_total >
 active_seller_count = 0
 active_seller_count_by_dept = {}
 try:
-    _hr_wb = openpyxl.load_workbook(DATA_FILE, data_only=True, read_only=True)
+    _hr_wb = openpyxl.load_workbook(REFERENCE_FILE, data_only=True, read_only=True)
     hr_sheet = _hr_wb['在职销售人数']
     for row in hr_sheet.iter_rows(min_row=2, values_only=True):
         if not row or not row[0]:
