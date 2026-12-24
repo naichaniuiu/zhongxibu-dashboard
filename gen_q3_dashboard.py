@@ -14,7 +14,7 @@ from collections import defaultdict, Counter
 # ============================================================
 # 配置
 # ============================================================
-TODAY = datetime(2026, 12, 23)          # 数据基准日
+TODAY = datetime(2026, 12, 24)          # 数据基准日
 DATA_FILE = 'D:/业绩-认款-欠款 12.23.xlsx'
 REFERENCE_FILE = 'D:/业绩 欠款看板 Q3.xlsx'  # 保留目标与HR在职人数的基准工作簿
 ESTIMATED_TOTAL = 4040.0             # 用户指定的Q3预估业绩（万元）
